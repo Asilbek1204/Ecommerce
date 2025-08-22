@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using WebApi.Data.Models;
 using WebApi.Data.Repositories;
+using WebApi.Logic.Interfaces;
 using WebApi.Shared.DTO;
 using WebApi.Shared.Exceptions;
 
@@ -11,7 +12,9 @@ namespace WebApi.Logic.Service;
 public class ReviewService(
     ReviewRepository reviewRepository,
     IMapper mapper,
-    IHttpContextAccessor httpContextAccessor)
+    IUserContext userContext)
+
+
 { 
     public async Task<List<ReviewReadDto>> GetProductReviewsAsync(int productId)
     {
@@ -25,9 +28,7 @@ public class ReviewService(
     public async Task<ReviewReadDto> CreateReviewAsync(ReviewCreateDto reviewDto)
     {
         var review = mapper.Map<Review>(reviewDto);
-        var idValue = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        var userId = int.Parse(idValue!);
+        var userId = userContext.UserId;
         if (userId <= 0)
         {
             throw new BadRequestException("Invalid user ID.");
@@ -44,7 +45,11 @@ public class ReviewService(
     {
         var review = await reviewRepository.GetByIdAsync(id)
             ?? throw new NotFoundException($"Review not found with id: {id}");
-        
+
+        if (review.UserId != userContext.UserId) 
+        {
+            throw new UnauthorizedAccessException("You can only update your own reviews");
+        }
         mapper.Map(reviewDto, review);
         await reviewRepository.UpdateAsync(review);
         var reviewReadDto = mapper.Map<ReviewReadDto>(review);
@@ -55,7 +60,12 @@ public class ReviewService(
     {
         var review = await reviewRepository.GetByIdAsync(id)
             ?? throw new NotFoundException($"Review not found with id: {id}");
-        
+        if (review.UserId != userContext.UserId) 
+        {
+            throw new UnauthorizedAccessException("You can only delete your own reviews");
+        }
+
+
         await reviewRepository.DeleteAsync(review);
     }
 

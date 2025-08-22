@@ -10,9 +10,9 @@ public class GlobalExceptionHandlingMiddleware(RequestDelegate next)
     {
         try
         {
-           
+
             await next(context);
-        
+
         }
         catch (NotFoundException ex)
         {
@@ -41,6 +41,17 @@ public class GlobalExceptionHandlingMiddleware(RequestDelegate next)
         {
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            var result = new
+            {
+                error = "Unauthorized access.",
+                details = ex.Message
+            };
+            await context.Response.WriteAsJsonAsync(result);
+        }
+        catch(UnauthorizedAccessException ex)
+        {
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
             var result = new
             {
                 error = "Unauthorized access.",

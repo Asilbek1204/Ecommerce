@@ -59,7 +59,8 @@ builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
-
+builder.Services.AddScoped<IUserContext, UserContext>();
+builder.Services.AddHttpContextAccessor();
 
 // Connection string
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
