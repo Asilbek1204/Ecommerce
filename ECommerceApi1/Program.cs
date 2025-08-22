@@ -61,6 +61,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
 builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddHttpContextAccessor();
+// Uzgartirish shu yerda qilindi
 
 // Connection string
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
